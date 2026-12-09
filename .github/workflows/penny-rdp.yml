@@ -1,0 +1,46 @@
+name: Penny RDP Session
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: penny-desktop
+  cancel-in-progress: false
+
+jobs:
+  desktop:
+    name: Windows desktop
+    runs-on: windows-latest
+    timeout-minutes: 360
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Penny Session Notes
+        shell: pwsh
+        run: |
+          Write-Host ""
+          Write-Host "========================================"
+          Write-Host "       PENNY SESSION NOTES"
+          Write-Host "========================================"
+          Write-Host "[PENNY] Penny is checking her luggage..."
+          Write-Host "[PENNY] Everything looks ready."
+          Write-Host "[PENNY] Penny is not accidentally making it longer."
+          Write-Host "[PENNY] Just making sure everything is in order."
+          Write-Host "========================================"
+          Write-Host ""
+
+      - name: Start the Penny desktop
+        shell: pwsh
+        env:
+          TS_AUTHKEY: ${{ secrets.TS_AUTHKEY }}
+          RDP_USER: ${{ secrets.RDP_USER }}
+          RDP_PASSWORD: ${{ secrets.RDP_PASSWORD }}
+          SESSION_MINUTES: ${{ secrets.SESSION_MINUTES }}
+        run: ./scripts/setup.ps1
