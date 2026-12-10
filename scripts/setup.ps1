@@ -8,15 +8,28 @@ function Write-Step($message) {
 }
 
 Write-Step "Creating the desktop account"
+
 $user = $env:RDP_USER
-$secure = ConvertTo-SecureString $env:RDP_PASSWORD -AsPlainText -Force
-if (-not (Get-LocalUser -Name $user -ErrorAction SilentlyContinue)) {
-  New-LocalUser -Name $user -Password $secure -FullName "Penny" -PasswordNeverExpires | Out-Null
-} else {
-  Set-LocalUser -Name $user -Password $secure
+
+if ([string]::IsNullOrWhiteSpace($user)) {
+    throw "RDP_USER is empty. Check GitHub Actions Secrets."
 }
+
+if ([string]::IsNullOrWhiteSpace($env:RDP_PASSWORD)) {
+    throw "RDP_PASSWORD is empty. Check GitHub Actions Secrets."
+}
+
+$secure = ConvertTo-SecureString $env:RDP_PASSWORD -AsPlainText -Force
+
+if (-not (Get-LocalUser -Name $user -ErrorAction SilentlyContinue)) {
+    New-LocalUser -Name $user -Password $secure -FullName "Penny" -PasswordNeverExpires | Out-Null
+} else {
+    Set-LocalUser -Name $user -Password $secure
+}
+
 Add-LocalGroupMember -Group "Administrators" -Member $user -ErrorAction SilentlyContinue
 Add-LocalGroupMember -Group "Remote Desktop Users" -Member $user -ErrorAction SilentlyContinue
+
 Write-Host "Desktop account '$user' is ready."
 
 Write-Step "Turning on Remote Desktop"
